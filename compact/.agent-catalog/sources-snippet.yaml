@@ -1,0 +1,10 @@
+# Paste this block into your existing catalog sources ConfigMap
+# under the 'agent_catalogs' section.
+# Update yamlCatalogPath to match the actual mount path in your deployment.
+- name: "tmp-agent-discovery"
+  id: tmp_agent_discovery
+  type: yaml
+  enabled: true
+  properties:
+      yamlCatalogPath: /data/custom-agents/catalog.yaml
+  labels: []
