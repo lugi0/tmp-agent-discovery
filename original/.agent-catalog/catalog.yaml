@@ -1,0 +1,212 @@
+source: tmp-agent-discovery
+agents:
+    - name: rag-knowledge-base
+      displayName: RAG Knowledge Base Agent
+      description: Retrieval-augmented generation agent that answers questions from a private document corpus using vector search and reranking.
+      readme: |
+        # RAG Knowledge Base Agent
+
+        A retrieval-augmented generation agent that connects to your private document corpus and answers questions with cited sources. Built with LangGraph for flexible retrieval and reasoning chains.
+
+        ## How It Works
+
+        1. User submits a question
+        2. The agent embeds the query and searches the vector database for relevant chunks
+        3. Optionally reranks results using a cross-encoder model
+        4. Feeds the top-K chunks into the LLM along with the question
+        5. Returns an answer with source citations
+
+        ## Prerequisites
+
+        - A running vector database (Milvus, Qdrant, or PGVector)
+        - An embedding model endpoint (e.g., `nomic-embed-text` on vLLM)
+        - An LLM endpoint (e.g., `granite-3.1-8b-instruct` on vLLM)
+
+        ## Environment Variables
+
+        | Variable | Required | Description |
+        |----------|----------|-------------|
+        | `EMBEDDING_MODEL_ENDPOINT` | Yes | URL of the embedding model serving endpoint |
+        | `VECTOR_DB_HOST` | Yes | Hostname and port of the vector database |
+        | `LLM_ENDPOINT` | Yes | URL of the LLM serving endpoint |
+        | `RERANKER_ENDPOINT` | No | URL of the reranker model (improves accuracy) |
+        | `CHUNK_SIZE` | No | Document chunk size in tokens (default: 512) |
+        | `TOP_K` | No | Number of chunks to retrieve (default: 5) |
+
+        ## Quick Start
+
+        ```bash
+        cd convention-agent
+        make init
+        make env
+        make run-app
+        ```
+      repositoryUrl: https://github.com/lugi0/tmp-agent-discovery/tree/main/convention-agent
+      framework: langgraph
+      labels:
+        - rag
+        - document-qa
+        - enterprise
+      logo: "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI0OCIgaGVpZ2h0PSI0OCI+PHJlY3Qgd2lkdGg9IjQ4IiBoZWlnaHQ9IjQ4IiBmaWxsPSIjMzM2NmNjIiByeD0iOCIvPjx0ZXh0IHg9IjI0IiB5PSIzMiIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZmlsbD0id2hpdGUiIGZvbnQtc2l6ZT0iMjAiPks8L3RleHQ+PC9zdmc+"
+      env:
+        - name: EMBEDDING_MODEL_ENDPOINT
+          required: true
+        - name: VECTOR_DB_HOST
+          required: true
+        - name: LLM_ENDPOINT
+          required: true
+        - name: RERANKER_ENDPOINT
+          required: false
+        - name: CHUNK_SIZE
+          required: false
+        - name: TOP_K
+          required: false
+      templates:
+        - name: agent.yaml
+          content: '{"name":"rag-knowledge-base","displayName":"RAG Knowledge Base Agent","framework":"langgraph","description":"Retrieval-augmented generation agent that answers questions from a private document corpus using vector search and reranking.","labels":["rag","document-qa","enterprise"],"logo":"data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI0OCIgaGVpZ2h0PSI0OCI+PHJlY3Qgd2lkdGg9IjQ4IiBoZWlnaHQ9IjQ4IiBmaWxsPSIjMzM2NmNjIiByeD0iOCIvPjx0ZXh0IHg9IjI0IiB5PSIzMiIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZmlsbD0id2hpdGUiIGZvbnQtc2l6ZT0iMjAiPks8L3RleHQ+PC9zdmc+","env":{"required":["EMBEDDING_MODEL_ENDPOINT","VECTOR_DB_HOST","LLM_ENDPOINT"],"optional":["RERANKER_ENDPOINT","CHUNK_SIZE","TOP_K"]},"deploymentModel":"sidecar-vectordb","maxConcurrency":"8"}'
+      customProperties:
+        deploymentModel:
+            metadataType: MetadataStringValue
+            string_value: "sidecar-vectordb"
+        maxConcurrency:
+            metadataType: MetadataStringValue
+            string_value: "8"
+    - name: crewai-code-reviewer
+      displayName: Crewai Code Reviewer
+      description: Multi-agent code review crew that analyzes pull requests for bugs, style violations, and security issues using specialized reviewer agents.
+      readme: ""
+      repositoryUrl: https://github.com/lugi0/tmp-agent-discovery/tree/main/heuristic-agent
+      framework: crewai
+      labels: []
+      logo: ""
+      env:
+        - name: GITHUB_TOKEN
+          required: true
+        - name: LLM_ENDPOINT
+          required: true
+        - name: REVIEW_DEPTH
+          required: false
+      templates:
+        - name: agent.yaml
+          content: '{"name":"crewai-code-reviewer","framework":"crewai","description":"Multi-agent code review crew that analyzes pull requests for bugs, style violations, and security issues using specialized reviewer agents.","env":{"required":["GITHUB_TOKEN","LLM_ENDPOINT"],"optional":["REVIEW_DEPTH"]},"reviewStrategy":"multi-pass","supportedLanguages":["python","go","typescript"]}'
+      customProperties:
+        reviewStrategy:
+            metadataType: MetadataStringValue
+            string_value: "multi-pass"
+        supportedLanguages:
+            metadataType: MetadataStringValue
+            string_value: "[python, go, typescript]"
+    - name: data-pipeline-orchestrator
+      displayName: Data Pipeline Orchestrator
+      description: Orchestrates ETL data pipelines by decomposing transformation requests into executable steps.
+      readme: |
+        # Data Pipeline Orchestrator
+
+        An agentic data pipeline orchestrator powered by **LlamaIndex** that translates natural language transformation requests into executable ETL steps. Uses function calling to interact with your data warehouse.
+
+        ## Overview
+
+        Instead of writing SQL or dbt models manually, describe what you want in plain English:
+
+        > "Aggregate daily sales by region, join with the customer dimension table, and create a weekly rollup materialized view."
+
+        The agent decomposes this into:
+        1. Schema inspection of source tables
+        2. SQL generation for the aggregation
+        3. Join logic with the dimension table
+        4. Materialized view creation
+        5. Validation queries to verify output
+
+        ## Key Features
+
+        - Natural language to SQL/dbt model generation
+        - Automatic schema discovery and validation
+        - Dry-run mode for previewing changes before execution
+        - Support for incremental and full-refresh strategies
+
+        ## Environment Variables
+
+        | Variable | Required | Description |
+        |----------|----------|-------------|
+        | `WAREHOUSE_CONNECTION_STRING` | Yes | Connection string for the data warehouse |
+        | `LLM_ENDPOINT` | Yes | LLM serving endpoint |
+        | `MAX_PARALLEL_TASKS` | No | Max concurrent pipeline steps (default: 4) |
+        | `DRY_RUN` | No | Preview mode, no writes (default: false) |
+      repositoryUrl: https://github.com/lugi0/tmp-agent-discovery/tree/main/hybrid-agent
+      framework: llamaindex
+      labels: []
+      logo: ""
+      env:
+        - name: WAREHOUSE_CONNECTION_STRING
+          required: true
+        - name: LLM_ENDPOINT
+          required: true
+        - name: MAX_PARALLEL_TASKS
+          required: false
+        - name: DRY_RUN
+          required: false
+      templates:
+        - name: agent.yaml
+          content: '{"name":"data-pipeline-orchestrator","framework":"llamaindex","description":"Orchestrates ETL data pipelines by decomposing transformation requests into executable steps.","env":{"required":["WAREHOUSE_CONNECTION_STRING","LLM_ENDPOINT"],"optional":["MAX_PARALLEL_TASKS","DRY_RUN"]},"pipelineFormat":"dbt-compatible"}'
+      customProperties:
+        pipelineFormat:
+            metadataType: MetadataStringValue
+            string_value: "dbt-compatible"
+    - name: incident-response-agent
+      displayName: Incident Response Agent
+      description: An autonomous agent built with AutoGen that monitors production alerts, triages incidents, and executes runbook actions.
+      readme: |
+        # Incident Response Agent
+
+        An autonomous agent built with **AutoGen** that monitors production alerts, triages incidents, and executes runbook actions. Uses a ReAct reasoning loop to decide which diagnostic tools to invoke based on alert context.
+
+        ## What It Does
+
+        When a PagerDuty alert fires, this agent:
+
+        1. Pulls alert metadata and recent logs from the affected service
+        2. Correlates with recent deployments and config changes
+        3. Runs diagnostic checks (health endpoints, resource metrics, error rate queries)
+        4. Suggests or auto-executes remediation steps from the runbook
+        5. Posts a summary to the incident Slack channel
+
+        The agent supports tool-calling for interacting with external systems: Prometheus queries, kubectl commands, and Slack API calls.
+
+        ## Architecture
+
+        The agent uses AutoGen's multi-agent conversation pattern with three specialized agents:
+
+        - **Triage Agent** — classifies severity and identifies affected components
+        - **Diagnostics Agent** — runs health checks and metric queries
+        - **Remediation Agent** — executes runbook steps with human-in-the-loop approval
+
+        ## Environment Variables
+
+        - `PAGERDUTY_API_KEY` — required, for reading alert details
+        - `SLACK_BOT_TOKEN` — required, for posting to incident channels
+        - `PROMETHEUS_URL` — required, for metric queries
+        - `KUBECONFIG_PATH` — optional, for kubectl access to the cluster
+        - `AUTO_REMEDIATE` — optional, set to `true` to skip human approval (default: `false`)
+
+        ## Getting Started
+
+        ```bash
+        pip install -r requirements.txt
+        export PAGERDUTY_API_KEY=your-key
+        python main.py
+        ```
+      repositoryUrl: https://github.com/lugi0/tmp-agent-discovery/tree/main/markdown-agent
+      framework: autogen
+      labels: []
+      logo: ""
+      env:
+        - name: PAGERDUTY_API_KEY
+          required: true
+        - name: SLACK_BOT_TOKEN
+          required: true
+        - name: PROMETHEUS_URL
+          required: true
+        - name: KUBECONFIG_PATH
+          required: false
+        - name: AUTO_REMEDIATE
+          required: false

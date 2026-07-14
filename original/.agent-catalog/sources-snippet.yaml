@@ -1,0 +1,7 @@
+- name: "tmp-agent-discovery"
+  id: tmp_agent_discovery
+  type: yaml
+  enabled: true
+  properties:
+      yamlCatalogPath: /data/custom-agents/catalog.yaml
+  labels: []
