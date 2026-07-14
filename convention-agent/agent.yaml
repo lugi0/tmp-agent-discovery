@@ -1,0 +1,20 @@
+name: rag-knowledge-base
+displayName: RAG Knowledge Base Agent
+framework: langgraph
+description: Retrieval-augmented generation agent that answers questions from a private document corpus using vector search and reranking.
+labels:
+  - rag
+  - document-qa
+  - enterprise
+logo: data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI0OCIgaGVpZ2h0PSI0OCI+PHJlY3Qgd2lkdGg9IjQ4IiBoZWlnaHQ9IjQ4IiBmaWxsPSIjMzM2NmNjIiByeD0iOCIvPjx0ZXh0IHg9IjI0IiB5PSIzMiIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZmlsbD0id2hpdGUiIGZvbnQtc2l6ZT0iMjAiPks8L3RleHQ+PC9zdmc+
+env:
+  required:
+    - EMBEDDING_MODEL_ENDPOINT
+    - VECTOR_DB_HOST
+    - LLM_ENDPOINT
+  optional:
+    - RERANKER_ENDPOINT
+    - CHUNK_SIZE
+    - TOP_K
+deploymentModel: sidecar-vectordb
+maxConcurrency: "8"

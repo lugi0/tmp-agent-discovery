@@ -1,0 +1,14 @@
+name: crewai-code-reviewer
+framework: crewai
+description: Multi-agent code review crew that analyzes pull requests for bugs, style violations, and security issues using specialized reviewer agents.
+env:
+  required:
+    - GITHUB_TOKEN
+    - LLM_ENDPOINT
+  optional:
+    - REVIEW_DEPTH
+reviewStrategy: multi-pass
+supportedLanguages:
+  - python
+  - go
+  - typescript

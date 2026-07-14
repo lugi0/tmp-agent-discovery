@@ -1,0 +1,11 @@
+name: data-pipeline-orchestrator
+framework: llamaindex
+description: Orchestrates ETL data pipelines by decomposing transformation requests into executable steps.
+env:
+  required:
+    - WAREHOUSE_CONNECTION_STRING
+    - LLM_ENDPOINT
+  optional:
+    - MAX_PARALLEL_TASKS
+    - DRY_RUN
+pipelineFormat: dbt-compatible
