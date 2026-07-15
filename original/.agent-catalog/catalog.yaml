@@ -88,7 +88,7 @@ agents:
           required: false
       templates:
         - name: agent.yaml
-          content: '{"name":"crewai-code-reviewer","framework":"crewai","description":"Multi-agent code review crew that analyzes pull requests for bugs, style violations, and security issues using specialized reviewer agents.","env":{"required":["GITHUB_TOKEN","LLM_ENDPOINT"],"optional":["REVIEW_DEPTH"]},"reviewStrategy":"multi-pass","supportedLanguages":["python","go","typescript"]}'
+          content: '{"name":"crewai-code-reviewer","displayName":"Crewai Code Reviewer","framework":"crewai","description":"Multi-agent code review crew that analyzes pull requests for bugs, style violations, and security issues using specialized reviewer agents.","labels":[],"logo":"","env":{"required":["GITHUB_TOKEN","LLM_ENDPOINT"],"optional":["REVIEW_DEPTH"]}}'
       customProperties:
         reviewStrategy:
             metadataType: MetadataStringValue
@@ -147,7 +147,7 @@ agents:
           required: false
       templates:
         - name: agent.yaml
-          content: '{"name":"data-pipeline-orchestrator","framework":"llamaindex","description":"Orchestrates ETL data pipelines by decomposing transformation requests into executable steps.","env":{"required":["WAREHOUSE_CONNECTION_STRING","LLM_ENDPOINT"],"optional":["MAX_PARALLEL_TASKS","DRY_RUN"]},"pipelineFormat":"dbt-compatible"}'
+          content: '{"name":"data-pipeline-orchestrator","displayName":"Data Pipeline Orchestrator","framework":"llamaindex","description":"Orchestrates ETL data pipelines by decomposing transformation requests into executable steps.","labels":[],"logo":"","env":{"required":["WAREHOUSE_CONNECTION_STRING","LLM_ENDPOINT"],"optional":["MAX_PARALLEL_TASKS","DRY_RUN"]}}'
       customProperties:
         pipelineFormat:
             metadataType: MetadataStringValue
@@ -210,3 +210,6 @@ agents:
           required: false
         - name: AUTO_REMEDIATE
           required: false
+      templates:
+        - name: agent.yaml
+          content: '{"name":"incident-response-agent","displayName":"Incident Response Agent","framework":"autogen","description":"An autonomous agent built with AutoGen that monitors production alerts, triages incidents, and executes runbook actions.","labels":[],"logo":"","env":{"required":["PAGERDUTY_API_KEY","SLACK_BOT_TOKEN","PROMETHEUS_URL"],"optional":["KUBECONFIG_PATH","AUTO_REMEDIATE"]}}'

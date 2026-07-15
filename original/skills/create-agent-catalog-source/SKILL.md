@@ -216,7 +216,7 @@ Combine convention-scan, YAML-heuristic, and markdown-inference results into a s
    candidate are from the same directory, merge them — prefer YAML fields, supplement
    with Markdown-extracted description/readme.
 
-**Proceed to Step 4 (User Confirmation) with the merged list.**
+**Proceed to Step 3c (Generate agent.yaml) with the merged list.**
 
 If zero agents total after all scans, tell the user:
 
@@ -241,6 +241,79 @@ env:
 ```
 
 And stop.
+
+### 3c: Generate agent.yaml for Heuristic-Discovered Agents
+
+Every agent in the catalog must have an `agent.yaml` file. Convention-scanned agents already
+have one. For each agent discovered via `yaml-heuristic` or `markdown-inference`, generate
+an `agent.yaml` matching the format used by the
+[agentic-starter-kits](https://github.com/red-hat-data-services/agentic-starter-kits)
+repository.
+
+**Important:** The generated `agent.yaml` is NOT written to the agent's source directory —
+it is assembled in memory and included only in the catalog output (as the `templates` entry
+in `.agent-catalog/catalog.yaml`). The agent's source directory remains unchanged.
+
+**For each heuristic/markdown-discovered agent:**
+
+1. **Assemble the agent.yaml content** from the extracted metadata using this exact format
+   (matching the [agentic-starter-kits](https://github.com/red-hat-data-services/agentic-starter-kits)
+   convention):
+
+   ```yaml
+   name: <kebab-case-name>
+   displayName: "<Human Readable Display Name>"
+   framework: <framework>
+   description: "<description>"
+   labels: [<labels-as-inline-array-or-empty>]
+   logo: "<logo-string-or-empty>"
+   env:
+     required:
+       - VAR_NAME_1
+       - VAR_NAME_2
+     optional:
+       - VAR_NAME_3
+   ```
+
+   Field mapping:
+   - `name`: from extracted metadata, kebab-cased
+   - `displayName`: from extracted metadata, or title-cased from name if not available
+   - `framework`: from extracted metadata
+   - `description`: from extracted metadata
+   - `labels`: from extracted metadata, default `[]`
+   - `logo`: from extracted metadata, default `""`
+   - `env.required` / `env.optional`: from extracted environment variable documentation.
+     If no env vars were found, use `required: []` and `optional: []`
+
+2. **Display the generated agent.yaml** to the user:
+   > "Generated `agent.yaml` for agent `<name>` (discovered via `<source>`):"
+   >
+   > ```yaml
+   > <full assembled content>
+   > ```
+
+3. **Use `AskUserQuestion`** to ask the user to confirm:
+   - **"Accept (Recommended)"** — the generated agent.yaml is correct
+   - **"Deny"** — reject this agent; it will be **excluded entirely** from the catalog
+
+4. **If the user chooses Accept:**
+   - Ask: "Would you like to amend any fields before finalizing? (y/N)"
+   - If yes: let the user specify which fields to change and their new values.
+     Update the assembled content. Display the updated version for final confirmation.
+   - Store the confirmed agent.yaml content for use in Step 5 (templates field).
+
+5. **If the user chooses Deny:**
+   - Remove this agent from the discovered agents list.
+   - Inform the user:
+     > "Agent `<name>` has been excluded from the catalog."
+
+6. **After processing all heuristic/markdown agents**, report the final count:
+   > "N agents confirmed with agent.yaml files. Proceeding to catalog source configuration."
+
+   If all heuristic/markdown agents were denied and no convention agents exist either,
+   stop with the same "No agents found" message as above.
+
+**Proceed to Step 4 with only the confirmed agents.**
 
 ---
 
@@ -356,7 +429,7 @@ agents:
 | `labels` | From agent.yaml `labels` field. Default `[]`. **Always include this field.** |
 | `logo` | From agent.yaml `logo` field. Default `""`. **Always include this field.** |
 | `env` | Transform from `{required: [...], optional: [...]}` to flat list: each required var gets `{name: X, required: true}`, each optional var gets `{name: X, required: false}`. For markdown-inferred agents, use env vars extracted from the README. Default `[]`. **Always include this field.** |
-| `templates` | JSON-encode the full agent.yaml content (all fields, not just known ones) as a single template entry: `{name: "agent.yaml", content: "<json>"}`. Omit if agent was discovered via markdown-inference (no agent.yaml source). |
+| `templates` | JSON-encode the full agent.yaml content (all fields, not just known ones) as a single template entry: `{name: "agent.yaml", content: "<json>"}`. Every agent in the catalog has an `agent.yaml` — either the original file (convention-discovered) or the file generated and confirmed by the user in Step 3c (heuristic/markdown-discovered). **Always include this field.** |
 | `customProperties` | For each top-level field in agent.yaml NOT in the known set (`name`, `displayName`, `framework`, `description`, `labels`, `logo`, `env`), create an entry: `{metadataType: "MetadataStringValue", string_value: "<value-as-string>"}`. Omit the field entirely if there are no extra fields. |
 
 **IMPORTANT:** The 7 required fields (`name`, `displayName`, `description`, `framework`,
