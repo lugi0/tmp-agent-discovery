@@ -63,7 +63,7 @@ agents:
           required: false
       templates:
         - name: agent.yaml
-          content: '{"name":"rag-knowledge-base","displayName":"RAG Knowledge Base Agent","framework":"langgraph","description":"Retrieval-augmented generation agent that answers questions from a private document corpus using vector search and reranking.","labels":["rag","document-qa","enterprise"],"logo":"data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI0OCIgaGVpZ2h0PSI0OCI+PHJlY3Qgd2lkdGg9IjQ4IiBoZWlnaHQ9IjQ4IiBmaWxsPSIjMzM2NmNjIiByeD0iOCIvPjx0ZXh0IHg9IjI0IiB5PSIzMiIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZmlsbD0id2hpdGUiIGZvbnQtc2l6ZT0iMjAiPks8L3RleHQ+PC9zdmc+","env":{"required":["EMBEDDING_MODEL_ENDPOINT","VECTOR_DB_HOST","LLM_ENDPOINT"],"optional":["RERANKER_ENDPOINT","CHUNK_SIZE","TOP_K"]},"deploymentModel":"sidecar-vectordb","maxConcurrency":"8"}'
+          content: '{"deploymentModel":"sidecar-vectordb","description":"Retrieval-augmented generation agent that answers questions from a private document corpus using vector search and reranking.","displayName":"RAG Knowledge Base Agent","env":{"optional":["RERANKER_ENDPOINT","CHUNK_SIZE","TOP_K"],"required":["EMBEDDING_MODEL_ENDPOINT","VECTOR_DB_HOST","LLM_ENDPOINT"]},"framework":"langgraph","labels":["rag","document-qa","enterprise"],"logo":"data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI0OCIgaGVpZ2h0PSI0OCI+PHJlY3Qgd2lkdGg9IjQ4IiBoZWlnaHQ9IjQ4IiBmaWxsPSIjMzM2NmNjIiByeD0iOCIvPjx0ZXh0IHg9IjI0IiB5PSIzMiIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZmlsbD0id2hpdGUiIGZvbnQtc2l6ZT0iMjAiPks8L3RleHQ+PC9zdmc+","maxConcurrency":"8","name":"rag-knowledge-base"}'
       customProperties:
         deploymentModel:
             metadataType: MetadataStringValue
@@ -88,7 +88,7 @@ agents:
           required: false
       templates:
         - name: agent.yaml
-          content: '{"name":"crewai-code-reviewer","displayName":"Crewai Code Reviewer","framework":"crewai","description":"Multi-agent code review crew that analyzes pull requests for bugs, style violations, and security issues using specialized reviewer agents.","labels":[],"logo":"","env":{"required":["GITHUB_TOKEN","LLM_ENDPOINT"],"optional":["REVIEW_DEPTH"]}}'
+          content: '{"description":"Multi-agent code review crew that analyzes pull requests for bugs, style violations, and security issues using specialized reviewer agents.","displayName":"Crewai Code Reviewer","env":{"optional":["REVIEW_DEPTH"],"required":["GITHUB_TOKEN","LLM_ENDPOINT"]},"framework":"crewai","labels":[],"logo":"","name":"crewai-code-reviewer"}'
       customProperties:
         reviewStrategy:
             metadataType: MetadataStringValue
@@ -147,7 +147,7 @@ agents:
           required: false
       templates:
         - name: agent.yaml
-          content: '{"name":"data-pipeline-orchestrator","displayName":"Data Pipeline Orchestrator","framework":"llamaindex","description":"Orchestrates ETL data pipelines by decomposing transformation requests into executable steps.","labels":[],"logo":"","env":{"required":["WAREHOUSE_CONNECTION_STRING","LLM_ENDPOINT"],"optional":["MAX_PARALLEL_TASKS","DRY_RUN"]}}'
+          content: '{"description":"Orchestrates ETL data pipelines by decomposing transformation requests into executable steps.","displayName":"Data Pipeline Orchestrator","env":{"optional":["MAX_PARALLEL_TASKS","DRY_RUN"],"required":["WAREHOUSE_CONNECTION_STRING","LLM_ENDPOINT"]},"framework":"llamaindex","labels":[],"logo":"","name":"data-pipeline-orchestrator"}'
       customProperties:
         pipelineFormat:
             metadataType: MetadataStringValue
@@ -212,4 +212,4 @@ agents:
           required: false
       templates:
         - name: agent.yaml
-          content: '{"name":"incident-response-agent","displayName":"Incident Response Agent","framework":"autogen","description":"An autonomous agent built with AutoGen that monitors production alerts, triages incidents, and executes runbook actions.","labels":[],"logo":"","env":{"required":["PAGERDUTY_API_KEY","SLACK_BOT_TOKEN","PROMETHEUS_URL"],"optional":["KUBECONFIG_PATH","AUTO_REMEDIATE"]}}'
+          content: '{"description":"An autonomous agent built with AutoGen that monitors production alerts, triages incidents, and executes runbook actions.","displayName":"Incident Response Agent","env":{"optional":["KUBECONFIG_PATH","AUTO_REMEDIATE"],"required":["PAGERDUTY_API_KEY","SLACK_BOT_TOKEN","PROMETHEUS_URL"]},"framework":"autogen","labels":[],"logo":"","name":"incident-response-agent"}'
